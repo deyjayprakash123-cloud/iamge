@@ -1,6 +1,6 @@
 services:
   - type: worker
-    name: telegram-image-bot
+    name: telegram-uncensored-ai-bot
     env: python
     region: oregon
     plan: free
@@ -9,17 +9,9 @@ services:
     envVars:
       - key: TELEGRAM_BOT_TOKEN
         sync: false
-      - key: IMAGE_PROVIDER
-        value: openrouter
       - key: OPENROUTER_API_KEY
         sync: false
       - key: OPENROUTER_MODEL
-        value: google/gemini-2.5-flash-image
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: HF_TOKEN
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
+        value: google/gemma-4-26b-a4b-it:free
       - key: ALLOWED_CHAT_IDS
         sync: false
