@@ -1,16 +1,20 @@
-# 🔓 Uncensored Multimodal AI Assistant for Everyone (Telegram Bot)
+# 🤖 Multimodal AI Assistant Telegram Bot
 
-A powerful, open, and unrestricted Multimodal AI Telegram Bot powered by **OpenRouter** and default model **`google/gemma-4-26b-a4b-it:free`**. Accepts **Text Prompts**, **Images**, and **Audio / Voice Notes** with direct, uncensored responses. Pre-configured for 24/7 hosting on **Render**.
+A powerful Multimodal AI Telegram Bot powered by **OpenRouter** and model **`google/gemma-4-26b-a4b-it:free`**.
+
+⚡ **Powered and Developed by Jayaprakash**  
+👤 **Developer Contact**: `@aerox_eco`
 
 ---
 
 ## 🌟 Features
 
-- 🔓 **Uncensored & Unrestricted**: Direct, intelligent, candid answers to any prompt without preachy disclaimers.
-- 💬 **Text Processing**: Answer questions, code, brainstorm, write stories, or chat naturally.
-- 🖼️ **Vision Support**: Send photos or images to get detailed analysis, OCR, or visual answers.
+- ⚡ **Developer Credit**: Developed by Jayaprakash.
+- 💬 **Text Processing**: Answer questions, code, write stories, or chat naturally.
+- 🖼️ **Vision Support**: Send photos or images to get detailed analysis and answers.
 - 🎙️ **Voice & Audio Notes**: Record voice messages or send audio files for direct processing.
-- 🧠 **Context Memory**: Remembers conversation context per user. Use `/clear` to start a new topic.
+- ⚠️ **API Limit Handling**: Friendly contact message to `@aerox_eco` if API limits occur.
+- 🧠 **Context Memory**: Remembers conversation context per user (`/clear` to reset).
 - ☁️ **Render Ready**: Includes `render.yaml` and `Procfile` for free 24/7 background worker hosting.
 
 ---
@@ -30,8 +34,8 @@ pip install -r requirements.txt
 Create `.env` file:
 
 ```env
-TELEGRAM_BOT_TOKEN=your_telegram_bot_token_from_botfather
-OPENROUTER_API_KEY=your_openrouter_api_key
+TELEGRAM_BOT_TOKEN=8865192616:AAElc2g2bDHBzj83aCHR6-tqBmhJGAJOdnk
+OPENROUTER_API_KEY=sk-or-v1-...
 OPENROUTER_MODEL=google/gemma-4-26b-a4b-it:free
 ALLOWED_CHAT_IDS=
 ```
@@ -52,7 +56,7 @@ python bot.py
    - **Build Command**: `pip install -r requirements.txt`
    - **Start Command**: `python bot.py`
 4. Add **Environment Variables**:
-   - `TELEGRAM_BOT_TOKEN`: `(your token from @BotFather)`
-   - `OPENROUTER_API_KEY`: `(your OpenRouter API Key)`
+   - `TELEGRAM_BOT_TOKEN`: `8865192616:AAElc2g2bDHBzj83aCHR6-tqBmhJGAJOdnk`
+   - `OPENROUTER_API_KEY`: `sk-or-v1-...`
    - `OPENROUTER_MODEL`: `google/gemma-4-26b-a4b-it:free`
 5. Click **Create Background Worker**.

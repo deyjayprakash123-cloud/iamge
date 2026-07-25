@@ -34,17 +34,18 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handler for /start command."""
     user_name = update.effective_user.first_name if update.effective_user else "there"
     welcome_text = (
-        f"🔓 **Hello {user_name}!**\n\n"
-        "Welcome to your **Uncensored AI Assistant for Everyone** 🌐✨\n\n"
-        "Powered by model: `{model}`\n\n"
+        f"🤖 **Hello {user_name}!**\n\n"
+        "I am here to assist you on Telegram! ✨\n\n"
+        "⚡ **Powered and Developed by Jayaprakash**\n"
+        f"🤖 **Model:** `{config.OPENROUTER_MODEL}`\n\n"
         "**What I can process:**\n"
-        "💬 **Text Prompts**: Ask me anything candidly.\n"
+        "💬 **Text Prompts**: Ask me any question.\n"
         "🖼️ **Images**: Send photos for vision analysis & questions.\n"
         "🎙️ **Audio & Voice Notes**: Send voice messages or audio files.\n\n"
         "**Commands:**\n"
         "• `/clear` - Reset conversation memory\n"
-        "• `/help` - View usage guide & features"
-    ).format(model=config.OPENROUTER_MODEL)
+        "• `/help` - View usage guide & developer info"
+    )
 
     await update.message.reply_text(welcome_text, parse_mode=ParseMode.MARKDOWN)
 
@@ -52,13 +53,14 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handler for /help command."""
     help_text = (
-        "ℹ️ **Uncensored Multimodal AI Guide**\n\n"
-        "1. **Text Messages**: Just type your question or prompt.\n"
-        "2. **Images**: Attach an image with an optional caption.\n"
+        "ℹ️ **AI Assistant Guide**\n\n"
+        "⚡ **Powered and Developed by Jayaprakash**\n"
+        "👤 **Developer Contact:** @aerox_eco\n\n"
+        "1. **Text Messages**: Type your question directly.\n"
+        "2. **Images**: Send an image with an optional caption.\n"
         "3. **Voice/Audio**: Record a voice note or send an audio file.\n"
-        "4. **Memory**: Use `/clear` to start a fresh chat context.\n\n"
-        "⚡ Model: `{model}`"
-    ).format(model=config.OPENROUTER_MODEL)
+        "4. **Memory**: Use `/clear` to start a fresh chat context."
+    )
     await update.message.reply_text(help_text, parse_mode=ParseMode.MARKDOWN)
 
 
@@ -93,7 +95,6 @@ async def handle_multimodal_message(update: Update, context: ContextTypes.DEFAUL
     # Handle Photo Input
     if message.photo:
         await context.bot.send_chat_action(chat_id=chat_id, action=ChatAction.TYPING)
-        # Select highest resolution photo
         photo = message.photo[-1]
         photo_file = await context.bot.get_file(photo.file_id)
         byte_array = await photo_file.download_as_bytearray()
@@ -135,12 +136,12 @@ async def handle_multimodal_message(update: Update, context: ContextTypes.DEFAUL
                 await message.reply_text(chunk, parse_mode=ParseMode.MARKDOWN)
 
     except Exception as e:
-        logger.error(f"Error processing multimodal request: {e}", exc_info=True)
-        # Fallback without markdown if markdown parsing failed
+        logger.error(f"Error processing message: {e}", exc_info=True)
+        error_msg = f"⚠️ API limit reached or service error. Please contact the developer: @aerox_eco"
         try:
-            await status_msg.edit_text(f"❌ Error: {str(e)[:300]}")
+            await status_msg.edit_text(error_msg)
         except Exception:
-            await message.reply_text(f"❌ Error: {str(e)[:300]}")
+            await message.reply_text(error_msg)
 
 
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE):
@@ -155,7 +156,7 @@ def main():
         logger.critical("FATAL: TELEGRAM_BOT_TOKEN environment variable is missing!")
         sys.exit(1)
 
-    logger.info(f"Starting Uncensored AI Assistant with model {config.OPENROUTER_MODEL}...")
+    logger.info(f"Starting AI Assistant (Developed by Jayaprakash) with model {config.OPENROUTER_MODEL}...")
     app = ApplicationBuilder().token(token).build()
 
     # Add Command Handlers
@@ -164,7 +165,7 @@ def main():
     app.add_handler(CommandHandler("clear", clear_command))
     app.add_handler(CommandHandler("reset", clear_command))
 
-    # Add Multimodal Message Handler (Text, Photo, Voice, Audio)
+    # Add Multimodal Message Handler
     app.add_handler(MessageHandler(
         filters.TEXT | filters.PHOTO | filters.VOICE | filters.AUDIO,
         handle_multimodal_message
