@@ -30,6 +30,21 @@ def is_authorized(chat_id: int, user_id: int) -> bool:
     return chat_id in config.ALLOWED_CHAT_IDS or user_id in config.ALLOWED_CHAT_IDS
 
 
+async def safe_send_reply(message, text: str):
+    """
+    Sends message with Markdown formatting.
+    Falls back to plain text if Telegram fails to parse Markdown entities.
+    """
+    chunks = [text[i:i+4000] for i in range(0, len(text), 4000)] if len(text) > 4000 else [text]
+
+    for chunk in chunks:
+        try:
+            await message.reply_text(chunk, parse_mode=ParseMode.MARKDOWN)
+        except Exception as e:
+            logger.warning(f"Markdown formatting failed ({e}). Falling back to plain text.")
+            await message.reply_text(chunk)
+
+
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handler for /start command."""
     user_name = update.effective_user.first_name if update.effective_user else "there"
@@ -46,8 +61,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "• `/clear` - Reset conversation memory\n"
         "• `/help` - View usage guide & developer info"
     )
-
-    await update.message.reply_text(welcome_text, parse_mode=ParseMode.MARKDOWN)
+    await safe_send_reply(update.message, welcome_text)
 
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -61,14 +75,14 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "3. **Voice/Audio**: Record a voice note or send an audio file.\n"
         "4. **Memory**: Use `/clear` to start a fresh chat context."
     )
-    await update.message.reply_text(help_text, parse_mode=ParseMode.MARKDOWN)
+    await safe_send_reply(update.message, help_text)
 
 
 async def clear_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handler to clear user chat context."""
     user_id = update.effective_user.id
     clear_user_history(user_id)
-    await update.message.reply_text("🧹 **Conversation history cleared!** Starting fresh.", parse_mode=ParseMode.MARKDOWN)
+    await update.message.reply_text("🧹 **Conversation history cleared!** Starting fresh.")
 
 
 async def handle_multimodal_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -125,23 +139,28 @@ async def handle_multimodal_message(update: Update, context: ContextTypes.DEFAUL
             audio_mime=audio_mime,
         )
 
-        # Delete status message & reply with AI answer
-        await status_msg.delete()
+        # Delete status message
+        try:
+            await status_msg.delete()
+        except Exception:
+            pass
 
-        # Send long responses in chunks if necessary (Telegram limit is 4096 chars)
-        if len(response_text) <= 4000:
-            await message.reply_text(response_text, parse_mode=ParseMode.MARKDOWN)
-        else:
-            for chunk in [response_text[i:i+4000] for i in range(0, len(response_text), 4000)]:
-                await message.reply_text(chunk, parse_mode=ParseMode.MARKDOWN)
+        # Send response safely with fallback
+        await safe_send_reply(message, response_text)
 
     except Exception as e:
-        logger.error(f"Error processing message: {e}", exc_info=True)
-        error_msg = f"⚠️ API limit reached or service error. Please contact the developer: @aerox_eco"
+        logger.error(f"Error processing message for user {user_id}: {e}", exc_info=True)
+        err_str = str(e).lower()
+
+        if any(term in err_str for term in ["api limit", "rate limit", "quota", "credits", "429", "402"]):
+            user_msg = "⚠️ API limit reached. Please contact the developer: @aerox_eco"
+        else:
+            user_msg = f"❌ Error: {str(e)[:300]}"
+
         try:
-            await status_msg.edit_text(error_msg)
+            await status_msg.edit_text(user_msg)
         except Exception:
-            await message.reply_text(error_msg)
+            await message.reply_text(user_msg)
 
 
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE):
